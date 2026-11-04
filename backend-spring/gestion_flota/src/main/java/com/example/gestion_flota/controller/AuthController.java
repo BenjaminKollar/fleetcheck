@@ -18,7 +18,6 @@ public class AuthController {
         this.authService = authService;
     }
 
-    // Endpoint para probar el Error 401 (Credenciales Inválidas)
     @PostMapping("/login")
     public ResponseEntity<?> iniciarSesion(@RequestBody Map<String, String> credenciales) {
         String correo = credenciales.get("correo");
@@ -28,17 +27,14 @@ public class AuthController {
             String token = authService.generarToken(correo);
             return ResponseEntity.ok(Map.of("token", token, "rol", "COORDINADOR"));
         } else {
-            // Flujo Alterno 4a: Retorna HTTP 401 (GRABA ESTO EN TU VIDEO)
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body("Error 401: Credenciales inválidas. Verifique su correo y contraseña.");
         }
     }
 
-    // Endpoint para probar el Error 403 (Roles y Permisos)
     @PostMapping("/accion-restringida")
     public ResponseEntity<?> probarPermisos(@RequestHeader(value="Rol", defaultValue="EMPRESARIO") String rol) {
         if ("EMPRESARIO".equalsIgnoreCase(rol)) {
-            // Bloqueo por rol: Retorna HTTP 403 (GRABA ESTO EN TU VIDEO)
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body("Error 403 Forbidden: Acceso denegado. El rol EMPRESARIO no tiene permisos de modificación.");
         }
