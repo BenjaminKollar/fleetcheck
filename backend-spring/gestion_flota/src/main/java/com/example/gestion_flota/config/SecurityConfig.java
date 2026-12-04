@@ -15,6 +15,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()      // Permite el login libre
                         .requestMatchers("/api/vehiculos/**").permitAll() // Mantiene libre tu endpoint de vehículos
+                        .requestMatchers("/api/mantenciones/**").permitAll()
                         .anyRequest().authenticated()
                 );
         return http.build();
