@@ -1,43 +1,40 @@
 package com.example.gestion_flota.controller;
 
-import com.example.gestion_flota.service.AuthService;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import com.example.gestion_flota.dto.AuthRequest;
+import com.example.gestion_flota.dto.AuthResponse;
+import com.example.gestion_flota.security.JwtService;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = "*")
 public class AuthController {
 
-    private final AuthService authService;
+    private final AuthenticationManager authenticationManager;
+    private final UserDetailsService userDetailsService;
+    private final JwtService jwtService;
 
-    public AuthController(AuthService authService) {
-        this.authService = authService;
+    public AuthController(AuthenticationManager authenticationManager, UserDetailsService userDetailsService, JwtService jwtService) {
+        this.authenticationManager = authenticationManager;
+        this.userDetailsService = userDetailsService;
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> iniciarSesion(@RequestBody Map<String, String> credenciales) {
-        String correo = credenciales.get("correo");
-        String password = credenciales.get("password");
+    public AuthResponse login(@RequestBody AuthRequest request) {
+        // 1. Verifica si el email y password son correctos (si no, lanza excepción 403)
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
+        );
 
-        if (authService.validarCredenciales(correo, password)) {
-            String token = authService.generarToken(correo);
-            return ResponseEntity.ok(Map.of("token", token, "rol", "COORDINADOR"));
-        } else {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body("Error 401: Credenciales inválidas. Verifique su correo y contraseña.");
-        }
-    }
+        // 2. Si es correcto, buscamos el usuario y generamos el token
+        final UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmail());
+        final String jwt = jwtService.generateToken(userDetails);
 
-    @PostMapping("/accion-restringida")
-    public ResponseEntity<?> probarPermisos(@RequestHeader(value="Rol", defaultValue="EMPRESARIO") String rol) {
-        if ("EMPRESARIO".equalsIgnoreCase(rol)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body("Error 403 Forbidden: Acceso denegado. El rol EMPRESARIO no tiene permisos de modificación.");
-        }
-        return ResponseEntity.ok("Acción guardada exitosamente por el rol: " + rol);
+        return new AuthResponse(jwt);
     }
 }
