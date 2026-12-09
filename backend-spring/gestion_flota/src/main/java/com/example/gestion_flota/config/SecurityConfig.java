@@ -37,13 +37,6 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-<<<<<<< HEAD
-                        .requestMatchers("/api/auth/**").permitAll()      // Permite el login libre
-                        .requestMatchers("/api/vehiculos/**").permitAll() // Mantiene libre tu endpoint de vehículos
-                        .requestMatchers("/api/vencimientos/**").permitAll()
-                        .anyRequest().authenticated()
-                );
-=======
                         .requestMatchers("/api/auth/**").permitAll() // SOLO EL LOGIN ES PÚBLICO
                         .anyRequest().authenticated()                // TODO LO DEMÁS REQUIERE TOKEN
                 )
@@ -51,7 +44,6 @@ public class SecurityConfig {
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
->>>>>>> origin/develop
         return http.build();
     }
 
