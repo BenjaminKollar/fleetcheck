@@ -1,41 +1,30 @@
-### 1. Prueba Login Fallido (Error 401)
+### Login
 POST http://localhost:8080/api/auth/login
 Content-Type: application/json
 
 {
-  "correo": "admin@fleetcheck.cl",
-  "password": "clave_mala"
+ "email": "admin@fleetcheck.com",
+ "password": "123456"
 }
 
-### 2. Prueba Login Exitoso (200 OK)
+### Probar ruta protegida CON el Token
+GET http://localhost:8080/api/mantenciones
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBmbGVldGNoZWNrLmNvbSIsImlhdCI6MTc5Njc0OTcyNSwiZXhwIjoxNzk2ODM2MTI1fQ.9IV_LwFI-BbYyelIyx7OKAoGdTL_TkVB3b0zifKs1Io
+
+### Prueba: Login con contraseña mala
 POST http://localhost:8080/api/auth/login
 Content-Type: application/json
 
 {
-  "correo": "admin@fleetcheck.cl",
-  "password": "admin123"
+  "email": "admin@fleetcheck.com",
+  "password": "clave_incorrecta"
 }
 
-### 3. Prueba Error de Roles (403 Forbidden)
-POST http://localhost:8080/api/auth/accion-restringida
-Rol: EMPRESARIO
-
-### 4. Crear Vehículo (201 Created)
-POST http://localhost:8080/api/vehiculos
+### Prueba: Login con correo inexistente
+POST http://localhost:8080/api/auth/login
 Content-Type: application/json
 
 {
-  "patente": "ABCD12",
-  "tipo": "Camion",
-  "responsable": "Juan Perez"
-}
-
-### 5. Prueba Patente Duplicada (Error 409 Conflict)
-POST http://localhost:8080/api/vehiculos
-Content-Type: application/json
-
-{
-  "patente": "ABCD12",
-  "tipo": "Camion",
-  "responsable": "Juan Perez"
+  "email": "hacker@fleetcheck.com",
+  "password": "123456"
 }
