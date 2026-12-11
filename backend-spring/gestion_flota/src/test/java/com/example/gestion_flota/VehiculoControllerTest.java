@@ -9,6 +9,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest; // <-- RUT
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import com.example.gestion_flota.security.JwtService;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.test.context.support.WithMockUser;
 
 import java.util.Collections;
 
@@ -18,11 +21,21 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(VehiculoController.class)
+@WebMvcTest(
+        value = VehiculoController.class,
+        properties = "app.init-data.enabled=false"
+)
+@WithMockUser
 public class VehiculoControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private UserDetailsService userDetailsService;
 
     @MockitoBean
     private VehiculoService vehiculoService;
