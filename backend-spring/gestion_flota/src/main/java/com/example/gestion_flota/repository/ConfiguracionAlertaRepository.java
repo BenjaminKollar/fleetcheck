@@ -10,4 +10,7 @@ public interface ConfiguracionAlertaRepository extends JpaRepository<Configuraci
     // Spring lee el nombre del método y arma la consulta solo:
     // "buscar por vehiculo.id". No hay que escribir SQL.
     List<ConfiguracionAlerta> findByVehiculoId(Long vehiculoId);
+    
+    // Pregunta "¿ya existe esta combinación?". Spring arma la consulta leyendo el nombre.
+    boolean existsByVehiculoIdAndCorreoAndDiasAntes(Long vehiculoId, String correo, int diasAntes);
 }
