@@ -1,0 +1,19 @@
+### 1) Programar una alerta: avisar a ana@empresa.cl 7 días antes
+### (cambia el "id": 1 por el de un vehículo que exista en tu BD)
+POST http://localhost:8080/api/alertas
+Content-Type: application/json
+Authorization: Bearer {{$dotenv TOKEN}}
+
+{
+  "correo": "ana@empresa.cl",
+  "diasAntes": 7,
+  "vehiculo": { "id": 1 }
+}
+
+### 2) Ver las alertas del vehículo 1
+GET http://localhost:8080/api/alertas/vehiculo/1
+Authorization: Bearer {{$dotenv TOKEN}}
+
+### 3) Quitar la alerta con id 1
+DELETE http://localhost:8080/api/alertas/1
+Authorization: Bearer {{$dotenv TOKEN}}
