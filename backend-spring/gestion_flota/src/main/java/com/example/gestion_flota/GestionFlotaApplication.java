@@ -7,6 +7,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 @SpringBootApplication
 public class GestionFlotaApplication {
@@ -18,13 +19,22 @@ public class GestionFlotaApplication {
 	//Usuario de Prueba
 
 	@Bean
-	CommandLineRunner initData(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+	@ConditionalOnProperty(
+			name = "app.init-data.enabled",
+			havingValue = "true",
+			matchIfMissing = true
+	)
+	CommandLineRunner initData(
+			UsuarioRepository usuarioRepository,
+			PasswordEncoder passwordEncoder) {
+
 		return args -> {
 			if (usuarioRepository.findByEmail("admin@fleetcheck.com").isEmpty()) {
 				Usuario user = new Usuario();
 				user.setEmail("admin@fleetcheck.com");
 				user.setPassword(passwordEncoder.encode("123456"));
 				usuarioRepository.save(user);
+
 				System.out.println("=====================================================");
 				System.out.println(">>> USUARIO CREADO: admin@fleetcheck.com / 123456 <<<");
 				System.out.println("=====================================================");
