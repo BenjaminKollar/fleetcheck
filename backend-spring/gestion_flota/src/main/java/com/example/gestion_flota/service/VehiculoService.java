@@ -5,6 +5,7 @@ import com.example.gestion_flota.repository.VehiculoRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class VehiculoService {
@@ -15,16 +16,39 @@ public class VehiculoService {
         this.vehiculoRepository = vehiculoRepository;
     }
 
-    // Listar todos los vehículos
     public List<Vehiculo> obtenerTodos() {
         return vehiculoRepository.findAll();
     }
 
-    // Registrar o guardar vehículo con validación preventiva de duplicidad
     public Vehiculo registrarVehiculo(Vehiculo vehiculo) {
         if (vehiculoRepository.existsByPatente(vehiculo.getPatente())) {
-            throw new IllegalArgumentException("La patente " + vehiculo.getPatente() + " ya está registrada en el sistema.");
+            throw new IllegalArgumentException(
+                    "La patente " + vehiculo.getPatente()
+                            + " ya está registrada en el sistema.");
         }
+
         return vehiculoRepository.save(vehiculo);
+    }
+
+    public Optional<Vehiculo> obtenerPorId(Long id) {
+        return vehiculoRepository.findById(id);
+    }
+
+    public Optional<Vehiculo> modificarVehiculo(Long id, Vehiculo datos) {
+        return vehiculoRepository.findById(id).map(vehiculo -> {
+
+            if (vehiculoRepository.findByPatente(datos.getPatente())
+                    .filter(v -> !v.getId().equals(id))
+                    .isPresent()) {
+                throw new IllegalArgumentException(
+                        "La patente ya está registrada.");
+            }
+
+            vehiculo.setPatente(datos.getPatente());
+            vehiculo.setTipo(datos.getTipo());
+            vehiculo.setResponsable(datos.getResponsable());
+
+            return vehiculoRepository.save(vehiculo);
+        });
     }
 }
