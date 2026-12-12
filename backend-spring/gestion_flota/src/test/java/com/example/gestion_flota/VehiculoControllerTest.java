@@ -1,50 +1,51 @@
 package com.example.gestion_flota;
 
-import com.example.gestion_flota.controller.VehiculoController;
 import com.example.gestion_flota.entity.Vehiculo;
-import com.example.gestion_flota.service.VehiculoService;
+import com.example.gestion_flota.repository.VehiculoRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest; // <-- RUTA CORREGIDA
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.Collections;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(VehiculoController.class)
+@SpringBootTest
+@AutoConfigureMockMvc(addFilters = false) // ✅ DESACTIVAMOS LOS FILTROS DE SEGURIDAD
 public class VehiculoControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockitoBean
-    private VehiculoService vehiculoService;
+    @Autowired
+    private VehiculoRepository vehiculoRepository;
+
+    @BeforeEach
+    public void setUp() {
+        // Limpiamos la tabla antes de cada prueba
+        vehiculoRepository.deleteAll();
+    }
 
     @Test
     public void testListarVehiculos() throws Exception {
-        when(vehiculoService.obtenerTodos()).thenReturn(Collections.emptyList());
-
         mockMvc.perform(get("/api/vehiculos"))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
     }
 
     @Test
     public void testCrearVehiculo() throws Exception {
-        Vehiculo vehiculo = new Vehiculo();
-        vehiculo.setPatente("ABCD12");
-
-        when(vehiculoService.registrarVehiculo(any(Vehiculo.class))).thenReturn(vehiculo);
+        String nuevoVehiculoJson = "{\"patente\":\"ABCD12\", \"tipo\":\"Camion\", \"responsable\":\"Juan\"}";
 
         mockMvc.perform(post("/api/vehiculos")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"patente\":\"ABCD12\", \"tipo\":\"Camion\", \"responsable\":\"Juan\"}"))
-                .andExpect(status().isCreated());
+                        .content(nuevoVehiculoJson))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.patente").value("ABCD12"));
     }
 }
