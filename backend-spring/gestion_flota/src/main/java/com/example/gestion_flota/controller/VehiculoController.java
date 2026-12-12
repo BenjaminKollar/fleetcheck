@@ -10,7 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/vehiculos")
-@CrossOrigin(origins = "*") // Permite el consumo posterior desde el frontend en Vue.js
+@CrossOrigin(origins = "*")
 public class VehiculoController {
 
     private final VehiculoService vehiculoService;
@@ -32,7 +32,6 @@ public class VehiculoController {
             Vehiculo nuevoVehiculo = vehiculoService.registrarVehiculo(vehiculo);
             return new ResponseEntity<>(nuevoVehiculo, HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
-            // Manejo de conflicto por patente duplicada
             return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
         }
     }
