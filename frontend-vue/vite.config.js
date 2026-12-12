@@ -1,7 +1,10 @@
+import { defineConfig } from 'vitest/config' // ✅ Ojo aquí, se importa de vitest/config
 import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [vue()],
+  test: {
+    environment: 'jsdom', // Simula el navegador
+    globals: true
+  }
 })
