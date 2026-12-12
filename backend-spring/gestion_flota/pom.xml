@@ -33,7 +33,7 @@
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
 
-		<!-- DEPENDENCIAS DE JWT AGREGADAS AQUÍ -->
+		<!-- DEPENDENCIAS DE JWT-->
 
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
