@@ -120,6 +120,7 @@ public class EvaluadorVencimientosService {
             // Un fallo de correo no detiene la revisión: queda anotado y se sigue con los demás
             registro.setEstado(EstadoEnvio.ERROR);
             registro.setDetalle(recortar(e.getMessage()));
+            log.warn("No se pudo enviar la alerta a {}: {}", configuracion.getCorreo(), e.getMessage());
         }
         registroAlertaRepository.save(registro);
         return registro.getEstado();
