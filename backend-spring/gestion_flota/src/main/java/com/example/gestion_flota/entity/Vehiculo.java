@@ -19,6 +19,9 @@ public class Vehiculo {
 
     @Column(name = "responsable_asignado")
     private String responsable;
+    @ManyToOne
+    @JoinColumn(name = "empresa_id")
+    private Empresa empresa;
 
     // Constructor vacío obligatorio para Spring Boot
     public Vehiculo() {
@@ -36,4 +39,11 @@ public class Vehiculo {
 
     public String getResponsable() { return responsable; }
     public void setResponsable(String responsable) { this.responsable = responsable; }
+    public Empresa getEmpresa() {
+        return empresa;
+    }
+
+    public void setEmpresa(Empresa empresa) {
+        this.empresa = empresa;
+    }
 }
