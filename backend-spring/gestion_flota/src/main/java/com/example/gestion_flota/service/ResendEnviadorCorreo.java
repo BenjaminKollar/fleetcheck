@@ -35,14 +35,14 @@ public class ResendEnviadorCorreo implements EnviadorCorreo {
     }
 
     // Constructor para pruebas: recibe un cliente ya armado (apuntando a un servidor falso).
-    ResendEnviadorCorreo(RestClient restClient, String remitente) {
+    public ResendEnviadorCorreo(RestClient restClient, String remitente) {
         this.restClient = restClient;
         this.remitente = remitente;
     }
 
     // Arma el cliente HTTP con la dirección de Resend y la clave. Está separado para que
     // las pruebas puedan reutilizarlo y conectarlo a un servidor falso.
-    static RestClient.Builder constructorDeCliente(String apiKey) {
+    public static RestClient.Builder constructorDeCliente(String apiKey) {
         if (apiKey == null || apiKey.isBlank()) {
             throw new IllegalStateException(
                     "Falta la clave de Resend: agrega RESEND_API_KEY=... en el archivo .env");
