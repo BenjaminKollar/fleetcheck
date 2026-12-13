@@ -1,14 +1,14 @@
 package com.example.gestion_flota;
 
-import com.example.gestion_flota.entity.Vehiculo;
-import com.example.gestion_flota.repository.VehiculoRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -16,20 +16,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
-@AutoConfigureMockMvc(addFilters = false) // ✅ DESACTIVAMOS LOS FILTROS DE SEGURIDAD
+@AutoConfigureMockMvc(addFilters = false) // Desactivamos los filtros de seguridad
+@Transactional // Al terminar cada prueba se deshace todo lo que guardó: no ensucia la base real
 public class VehiculoControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
-
-    @Autowired
-    private VehiculoRepository vehiculoRepository;
-
-    @BeforeEach
-    public void setUp() {
-        // Limpiamos la tabla antes de cada prueba
-        vehiculoRepository.deleteAll();
-    }
 
     @Test
     public void testListarVehiculos() throws Exception {
@@ -40,12 +32,14 @@ public class VehiculoControllerTest {
 
     @Test
     public void testCrearVehiculo() throws Exception {
-        String nuevoVehiculoJson = "{\"patente\":\"ABCD12\", \"tipo\":\"Camion\", \"responsable\":\"Juan\"}";
+        // Patente aleatoria: no choca con vehículos que ya existan en la base
+        String patente = "T" + UUID.randomUUID().toString().substring(0, 5);
+        String nuevoVehiculoJson = "{\"patente\":\"" + patente + "\", \"tipo\":\"Camion\", \"responsable\":\"Juan\"}";
 
         mockMvc.perform(post("/api/vehiculos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(nuevoVehiculoJson))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.patente").value("ABCD12"));
+                .andExpect(jsonPath("$.patente").value(patente));
     }
 }

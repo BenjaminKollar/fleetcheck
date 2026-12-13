@@ -17,3 +17,49 @@ Authorization: Bearer {{$dotenv TOKEN}}
 ### 3) Quitar la alerta con id 1
 DELETE http://localhost:8080/api/alertas/1
 Authorization: Bearer {{$dotenv TOKEN}}
+
+### === FLUJO COMPLETO DE LA DEMO ===
+
+### D0) Login
+# @name loginDemo
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{$dotenv ADMIN_EMAIL}}",
+  "password": "{{$dotenv ADMIN_PASSWORD}}"
+}
+
+### D1) Vehículo de demo (si ya existe esa patente, cambia DEMO01 por DEMO02, etc.)
+# @name vehiculoDemo
+POST http://localhost:8080/api/vehiculos
+Content-Type: application/json
+Authorization: Bearer {{loginDemo.response.body.$.token}}
+
+{
+  "patente": "DEMO01",
+  "tipo": "Camion",
+  "responsable": "Roleplay"
+}
+
+### D2) Vencimiento YA vencido (así el aviso sale hoy, sin importar qué día sea)
+POST http://localhost:8080/api/vencimientos
+Content-Type: application/json
+Authorization: Bearer {{loginDemo.response.body.$.token}}
+
+{
+  "tipo": "REVISION_TECNICA",
+  "fechaVencimiento": "2026-12-01",
+  "vehiculo": { "id": {{vehiculoDemo.response.body.$.id}} }
+}
+
+### D3) Programar la alerta: avisar a TU correo, 7 días antes
+POST http://localhost:8080/api/alertas
+Content-Type: application/json
+Authorization: Bearer {{loginDemo.response.body.$.token}}
+
+{
+  "correo": "{{$dotenv DEMO_CORREO}}",
+  "diasAntes": 7,
+  "vehiculo": { "id": {{vehiculoDemo.response.body.$.id}} }
+}
