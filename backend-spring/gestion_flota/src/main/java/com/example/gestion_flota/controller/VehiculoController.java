@@ -5,6 +5,7 @@ import com.example.gestion_flota.service.VehiculoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.example.gestion_flota.entity.EstadoVencimiento;
 
 import java.util.List;
 
@@ -77,5 +78,19 @@ public class VehiculoController {
                 && !vehiculo.getPatente().isBlank()
                 && vehiculo.getTipo() != null
                 && !vehiculo.getTipo().isBlank();
+    }
+
+    @GetMapping("/buscar")
+    public ResponseEntity<List<Vehiculo>> buscarVehiculos(
+            @RequestParam(name = "patente", required = false)
+            String patente,
+            @RequestParam(name = "empresaId", required = false)
+            Long empresaId,
+            @RequestParam(name = "estado", required = false)
+            EstadoVencimiento estado) {
+
+        return ResponseEntity.ok(
+                vehiculoService.buscarVehiculos(
+                        patente, empresaId, estado));
     }
 }
