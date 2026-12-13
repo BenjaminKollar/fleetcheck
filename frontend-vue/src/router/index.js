@@ -15,14 +15,13 @@ const router = createRouter({
   ]
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, from) => {
   const token = localStorage.getItem('token');
+  
   if (to.meta.requiresAuth && !token) {
-    next('/login');
+    return '/login';
   } else if (to.path === '/login' && token) {
-    next('/');
-  } else {
-    next();
+    return '/';
   }
 });
 
