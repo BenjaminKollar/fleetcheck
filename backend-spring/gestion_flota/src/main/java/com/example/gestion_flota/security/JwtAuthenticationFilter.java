@@ -36,25 +36,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         final String jwt;
         final String userEmail;
 
-        // Si no hay token o no empieza con "Bearer ", dejamos pasar (y SecurityConfig lo bloqueará si es ruta protegida)
+        // Si no hay token o no es Bearer, dejamos pasar (SecurityConfig decide)
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        jwt = authHeader.substring(7); // Quita el "Bearer " para obtener solo el token
-        userEmail = jwtService.extractUsername(jwt);
+        jwt = authHeader.substring(7);
+        try {
+            userEmail = jwtService.extractUsername(jwt);
+        } catch (Exception e) {
+            // Token inválido o expirado: no autenticamos, pero dejamos pasar la petición.
+            // SecurityConfig rechazará si la ruta es protegida.
+            filterChain.doFilter(request, response);
+            return;
+        }
 
-        // Si hay un email en el token y el usuario no está autenticado aún
         if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
 
-            // Validamos si el token es correcto y no ha expirado
             if (jwtService.isTokenValid(jwt, userDetails)) {
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                        userDetails,
-                        null,
-                        userDetails.getAuthorities()
+                        userDetails, null, userDetails.getAuthorities()
                 );
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);

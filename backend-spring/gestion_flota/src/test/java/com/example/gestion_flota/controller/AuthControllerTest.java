@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
-@AutoConfigureMockMvc // No desactivamos filtros aquí porque queremos probar que el login SÍ es público
+@AutoConfigureMockMvc
 public class AuthControllerTest {
 
     @Autowired
@@ -28,8 +28,8 @@ public class AuthControllerTest {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
-                .andExpect(status().isOk()) // 200 OK
-                .andExpect(jsonPath("$.token").exists()); // Verifica que devuelva un token
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").exists());
     }
 
     @Test
@@ -42,6 +42,28 @@ public class AuthControllerTest {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
-                .andExpect(status().isForbidden()); // 403 Forbidden
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    public void testRecuperarPasswordExitoso() throws Exception {
+        String requestJson = "{\"email\":\"admin@fleetcheck.com\"}";
+
+        mockMvc.perform(post("/api/auth/recuperar-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mensaje").value("Se ha enviado un enlace de recuperación a: admin@fleetcheck.com"));
+    }
+
+    @Test
+    public void testRecuperarPasswordCorreoVacio() throws Exception {
+        String requestJson = "{\"email\":\"\"}";
+
+        mockMvc.perform(post("/api/auth/recuperar-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("El correo es obligatorio"));
     }
 }
