@@ -67,6 +67,17 @@ class ConfiguracionAlertaServiceTest {
     }
 
     @Test
+    void crearConfiguracion_sinDiasAntes_lanzaError() {
+        ConfiguracionAlerta configuracion = configuracionValida(1L);
+        configuracion.setDiasAntes(null);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> configuracionAlertaService.crearConfiguracion(configuracion));
+
+        verify(configuracionAlertaRepository, never()).save(any());
+    }
+
+    @Test
     void crearConfiguracion_sinCorreo_lanzaError() {
         ConfiguracionAlerta configuracion = configuracionValida(1L);
         configuracion.setCorreo(null);

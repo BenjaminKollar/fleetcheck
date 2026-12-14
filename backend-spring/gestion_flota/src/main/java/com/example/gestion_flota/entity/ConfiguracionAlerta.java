@@ -19,7 +19,7 @@ public class ConfiguracionAlerta {
     private String correo;
 
     @Column(name = "dias_antes", nullable = false)
-    private int diasAntes;
+    private Integer diasAntes;
 
     // Muchas configuraciones pertenecen a UN vehículo.
     @ManyToOne(optional = false)
@@ -37,8 +37,8 @@ public class ConfiguracionAlerta {
     public String getCorreo() { return correo; }
     public void setCorreo(String correo) { this.correo = correo; }
 
-    public int getDiasAntes() { return diasAntes; }
-    public void setDiasAntes(int diasAntes) { this.diasAntes = diasAntes; }
+    public Integer getDiasAntes() { return diasAntes; }
+    public void setDiasAntes(Integer diasAntes) { this.diasAntes = diasAntes; }
 
     public Vehiculo getVehiculo() { return vehiculo; }
     public void setVehiculo(Vehiculo vehiculo) { this.vehiculo = vehiculo; }

@@ -126,6 +126,21 @@ class ConfiguracionAlertaIntegrationTest {
     }
 
     @Test
+    void programarAlerta_sinDiasAntes_respondeBadRequestYNoGuarda() throws Exception {
+        Vehiculo vehiculo = crearVehiculoDePrueba();
+        String json = """
+                {"correo": "ana@empresa.cl", "vehiculo": {"id": %d}}
+                """.formatted(vehiculo.getId());
+
+        mockMvc.perform(post("/api/alertas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest());
+
+        assertTrue(configuracionAlertaRepository.findByVehiculoId(vehiculo.getId()).isEmpty());
+    }
+
+    @Test
     void programarAlerta_vehiculoInexistente_respondeBadRequest() throws Exception {
         programarAlerta("ana@empresa.cl", 7, 999_999_999L).andExpect(status().isBadRequest());
     }

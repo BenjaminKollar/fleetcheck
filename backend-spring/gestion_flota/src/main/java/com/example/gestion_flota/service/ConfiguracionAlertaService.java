@@ -42,6 +42,10 @@ public class ConfiguracionAlertaService {
             throw new IllegalArgumentException("El correo no tiene un formato válido.");
         }
 
+        if (configuracion.getDiasAntes() == null) {
+            throw new IllegalArgumentException("Los días de anticipación son obligatorios.");
+        }
+
         if (configuracion.getDiasAntes() < 0 || configuracion.getDiasAntes() > MAX_DIAS_ANTES) {
             throw new IllegalArgumentException(
                     "Los días de anticipación deben estar entre 0 y " + MAX_DIAS_ANTES + ".");
