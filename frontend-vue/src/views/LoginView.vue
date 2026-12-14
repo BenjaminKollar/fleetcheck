@@ -2,10 +2,9 @@
   <div class="login-container">
     <h2>Iniciar Sesión - FleetCheck</h2>
     
-    <!-- ✅ ELIMINADO EL <form>. Ahora es un simple div. Es imposible que recargue la página -->
     <div class="form-group">
       <label>Email:</label>
-      <input v-model="email" type="email" required @keyup.enter="handleLogin" />
+      <input v-model="email" type="email" required />
     </div>
     <div class="form-group">
       <label>Contraseña:</label>
@@ -22,6 +21,10 @@
 
     <p v-if="error" class="error">{{ error }}</p>
     <p v-if="mensajeExito" class="success">{{ mensajeExito }}</p>
+    
+    <div class="change-link">
+      <router-link to="/cambiar-password">¿Ya tienes un código? Cambiar contraseña</router-link>
+    </div>
   </div>
 </template>
 
@@ -30,20 +33,16 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import api from '../services/api';
 
-const email = ref('admin@fleetcheck.com');
-const password = ref('123456');
+const email = ref('');
+const password = ref('');
 const error = ref('');
 const mensajeExito = ref('');
 const router = useRouter();
 
 const handleLogin = async () => {
-  console.log('>>> INICIANDO LOGIN con:', email.value); 
-  
   try {
     error.value = '';
     mensajeExito.value = '';
-    
-    // Limpiamos cualquier token viejo antes de loguear
     localStorage.removeItem('token');
     
     const response = await api.post('/auth/login', {
@@ -51,28 +50,16 @@ const handleLogin = async () => {
       password: password.value
     });
     
-    console.log('>>> RESPUESTA DEL BACKEND:', response.data);
-    
-    // Verificamos que el token realmente venga
-    if (response.data && response.data.token) {
-        localStorage.setItem('token', response.data.token);
-        console.log('>>> TOKEN GUARDADO, REDIRIGIENDO...');
-        router.push('/');
-    } else {
-        error.value = 'El backend no devolvió un token válido.';
-    }
-
+    localStorage.setItem('token', response.data.token);
+    router.push('/');
   } catch (err) {
-    console.error('>>> ERROR EN LOGIN:', err);
-    
+    console.error(err);
     if (err.code === 'ERR_NETWORK') {
-      error.value = 'Error de conexión. ¿El backend en IntelliJ está encendido?';
+      error.value = 'Error de conexión. ¿El backend está encendido?';
     } else if (err.response && err.response.status === 401) {
-      error.value = 'Credenciales incorrectas (401).';
-    } else if (err.response && err.response.status === 500) {
-      error.value = 'Error interno del servidor (500). Revisa IntelliJ.';
+      error.value = 'Credenciales incorrectas.';
     } else {
-      error.value = 'Error en el servidor. Revisa la consola de IntelliJ.';
+      error.value = 'Error en el servidor.';
     }
   }
 };
@@ -84,13 +71,18 @@ const handleRecuperarPassword = async () => {
   }
   try {
     error.value = '';
-    const response = await api.post('/auth/recuperar-password', {
+    await api.post('/auth/recuperar-password', {
       email: email.value
     });
-    mensajeExito.value = response.data.mensaje;
+    // ✅ REDIRECCIÓN AUTOMÁTICA a la pantalla de cambio de contraseña
+    // Pasamos el email por query param para mostrarlo en la siguiente pantalla
+    router.push({
+      path: '/cambiar-password',
+      query: { email: email.value }
+    });
   } catch (err) {
     console.error(err);
-    error.value = 'Error al intentar recuperar la contraseña';
+    error.value = 'Error al solicitar la recuperación.';
   }
 };
 </script>
@@ -105,4 +97,7 @@ input { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; }
 .forgot-password-container { text-align: center; margin-top: 15px; }
 .forgot-link { color: #007bff; text-decoration: none; font-size: 14px; }
 .forgot-link:hover { text-decoration: underline; }
+.change-link { text-align: center; margin-top: 15px; }
+.change-link a { color: #42b983; font-weight: bold; font-size: 13px; }
+.change-link a:hover { text-decoration: underline; }
 </style>
