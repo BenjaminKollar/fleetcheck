@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 // PRUEBAS DE INTEGRACIÓN - Caso de uso: Configurar Alertas de Vehículo.
 // A diferencia de las unitarias, aquí NADA está simulado: la petición pasa por la seguridad,
-// el controlador, el servicio, el repositorio y la base de datos PostgreSQL real. (AHORA ESTA USANDO H2 EN MEMORIA, NO POSTGRESQL)
+// el controlador, el servicio, el repositorio y la base de datos (AHORA ESTA USANDO H2 EN MEMORIA, NO POSTGRESQL)
 // Las pruebas de integración usan H2 en memoria para ser reproducibles sin instalar nada; la aplicación real usa PostgreSQL.
 //
 // @Transactional: al terminar cada prueba se hace "rollback", es decir, todo lo que la
@@ -121,6 +121,21 @@ class ConfiguracionAlertaIntegrationTest {
         Vehiculo vehiculo = crearVehiculoDePrueba();
 
         programarAlerta("ana-empresa.cl", 7, vehiculo.getId()).andExpect(status().isBadRequest());
+
+        assertTrue(configuracionAlertaRepository.findByVehiculoId(vehiculo.getId()).isEmpty());
+    }
+
+    @Test
+    void programarAlerta_sinDiasAntes_respondeBadRequestYNoGuarda() throws Exception {
+        Vehiculo vehiculo = crearVehiculoDePrueba();
+        String json = """
+                {"correo": "ana@empresa.cl", "vehiculo": {"id": %d}}
+                """.formatted(vehiculo.getId());
+
+        mockMvc.perform(post("/api/alertas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest());
 
         assertTrue(configuracionAlertaRepository.findByVehiculoId(vehiculo.getId()).isEmpty());
     }

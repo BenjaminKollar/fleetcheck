@@ -31,9 +31,6 @@ public class Vencimiento {
 
     @Column(name = "fecha_ultima_renovacion")
     private LocalDate fechaUltimaRenovacion;
-
-    @Column(name = "alerta_enviada", nullable = false)
-    private boolean alertaEnviada = false;
     
     private String observacion;
 
@@ -73,14 +70,6 @@ public class Vencimiento {
 
     public EstadoVencimiento getEstado() {
         return estado(LocalDate.now(ZONA_CHILE));
-    }
-
-    public boolean isAlertaEnviada() {
-        return alertaEnviada;
-    }
-
-    public void setAlertaEnviada(boolean alertaEnviada) {
-        this.alertaEnviada = alertaEnviada;
     }
 
     // --- Getters y Setters ---
