@@ -36,3 +36,6 @@ El servidor iniciara en: http://localhost:8080
 ## Endpoints Principales (API REST)
 - GET /api/vehiculos: Listado de unidades registradas.
 - POST /api/vehiculos: Registro de nuevo vehiculo con validacion de patente unica.
+
+## Pruebas
+- En backend-spring/gestion_flota, ejecutar .\mvnw clean test; no requiere PostgreSQL ni Resend; el reporte queda en target/site/jacoco/index.html.
