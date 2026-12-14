@@ -1,17 +1,18 @@
 <template>
   <div class="login-container">
     <h2>Iniciar Sesión - FleetCheck</h2>
-    <form @submit.prevent="handleLogin">
-      <div class="form-group">
-        <label>Email:</label>
-        <input v-model="email" type="email" required />
-      </div>
-      <div class="form-group">
-        <label>Contraseña:</label>
-        <input v-model="password" type="password" required />
-      </div>
-      <button type="submit" class="btn-login">Entrar</button>
-    </form>
+    
+    <!-- ✅ ELIMINADO EL <form>. Ahora es un simple div. Es imposible que recargue la página -->
+    <div class="form-group">
+      <label>Email:</label>
+      <input v-model="email" type="email" required @keyup.enter="handleLogin" />
+    </div>
+    <div class="form-group">
+      <label>Contraseña:</label>
+      <input v-model="password" type="password" required @keyup.enter="handleLogin" />
+    </div>
+    
+    <button type="button" @click="handleLogin" class="btn-login">Entrar</button>
 
     <div class="forgot-password-container">
       <a href="#" @click.prevent="handleRecuperarPassword" class="forgot-link">
@@ -36,20 +37,43 @@ const mensajeExito = ref('');
 const router = useRouter();
 
 const handleLogin = async () => {
+  console.log('>>> INICIANDO LOGIN con:', email.value); 
+  
   try {
     error.value = '';
     mensajeExito.value = '';
+    
     // Limpiamos cualquier token viejo antes de loguear
     localStorage.removeItem('token');
+    
     const response = await api.post('/auth/login', {
       email: email.value,
       password: password.value
     });
-    localStorage.setItem('token', response.data.token);
-    router.push('/');
+    
+    console.log('>>> RESPUESTA DEL BACKEND:', response.data);
+    
+    // Verificamos que el token realmente venga
+    if (response.data && response.data.token) {
+        localStorage.setItem('token', response.data.token);
+        console.log('>>> TOKEN GUARDADO, REDIRIGIENDO...');
+        router.push('/');
+    } else {
+        error.value = 'El backend no devolvió un token válido.';
+    }
+
   } catch (err) {
-    console.error(err);
-    error.value = 'Credenciales incorrectas o error en el servidor';
+    console.error('>>> ERROR EN LOGIN:', err);
+    
+    if (err.code === 'ERR_NETWORK') {
+      error.value = 'Error de conexión. ¿El backend en IntelliJ está encendido?';
+    } else if (err.response && err.response.status === 401) {
+      error.value = 'Credenciales incorrectas (401).';
+    } else if (err.response && err.response.status === 500) {
+      error.value = 'Error interno del servidor (500). Revisa IntelliJ.';
+    } else {
+      error.value = 'Error en el servidor. Revisa la consola de IntelliJ.';
+    }
   }
 };
 
