@@ -1,15 +1,21 @@
 package com.example.gestion_flota;
 
 import com.example.gestion_flota.controller.VehiculoController;
+import com.example.gestion_flota.dto.VehiculoRequestDTO;
 import com.example.gestion_flota.entity.Vehiculo;
 import com.example.gestion_flota.service.VehiculoService;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class VehiculoControllerRF04RF05Test {
 
@@ -25,6 +31,14 @@ class VehiculoControllerRF04RF05Test {
         vehiculo.setTipo("Camioneta");
         vehiculo.setResponsable("Pablo");
         return vehiculo;
+    }
+
+    private VehiculoRequestDTO crearSolicitud() {
+        return new VehiculoRequestDTO(
+                "ABCD12",
+                "Camioneta",
+                "Pablo",
+                null);
     }
 
     @Test
@@ -49,72 +63,107 @@ class VehiculoControllerRF04RF05Test {
 
     @Test
     void rechazarRegistroConPatenteVacia() {
-        Vehiculo vehiculo = crearDatos();
-        vehiculo.setPatente("");
+        VehiculoRequestDTO solicitud =
+                new VehiculoRequestDTO(
+                        "",
+                        "Camioneta",
+                        "Pablo",
+                        null);
 
         assertEquals(HttpStatus.BAD_REQUEST,
-                controller.crearVehiculo(vehiculo).getStatusCode());
+                controller.crearVehiculo(solicitud).getStatusCode());
 
         verifyNoInteractions(service);
     }
 
     @Test
-    void evitarSobrescrituraDeId() {
-        Vehiculo vehiculo = crearDatos();
-        vehiculo.setId(1L);
+    void evitarSobrescrituraDeId() throws Exception {
+        MockMvc mockMvc =
+                MockMvcBuilders.standaloneSetup(controller).build();
 
-        when(service.registrarVehiculo(vehiculo))
-                .thenReturn(vehiculo);
+        when(service.registrarVehiculo(any(Vehiculo.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        assertEquals(HttpStatus.CREATED,
-                controller.crearVehiculo(vehiculo).getStatusCode());
+        mockMvc.perform(post("/api/vehiculos")
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                    "id": 1,
+                                    "patente": "ABCD12",
+                                    "tipo": "Camioneta",
+                                    "responsable": "Pablo"
+                                }
+                                """))
+                .andExpect(status().isCreated());
 
-        assertNull(vehiculo.getId());
-        verify(service).registrarVehiculo(vehiculo);
+        ArgumentCaptor<Vehiculo> captor =
+                ArgumentCaptor.forClass(Vehiculo.class);
+
+        verify(service).registrarVehiculo(captor.capture());
+
+        assertNull(captor.getValue().getId());
+        assertEquals("ABCD12", captor.getValue().getPatente());
     }
 
     @Test
     void modificarVehiculoCorrectamente() {
-        Vehiculo datos = crearDatos();
+        VehiculoRequestDTO solicitud = crearSolicitud();
 
-        when(service.modificarVehiculo(1L, datos))
-                .thenReturn(Optional.of(datos));
+        when(service.modificarVehiculo(eq(1L), any(Vehiculo.class)))
+                .thenReturn(Optional.of(crearDatos()));
 
         assertEquals(HttpStatus.OK,
-                controller.modificarVehiculo(1L, datos).getStatusCode());
+                controller.modificarVehiculo(1L, solicitud)
+                        .getStatusCode());
+
+        ArgumentCaptor<Vehiculo> captor =
+                ArgumentCaptor.forClass(Vehiculo.class);
+
+        verify(service).modificarVehiculo(eq(1L), captor.capture());
+
+        assertEquals("ABCD12", captor.getValue().getPatente());
+        assertEquals("Camioneta", captor.getValue().getTipo());
+        assertEquals("Pablo", captor.getValue().getResponsable());
     }
 
     @Test
     void rechazarModificacionConTipoVacio() {
-        Vehiculo datos = crearDatos();
-        datos.setTipo("");
+        VehiculoRequestDTO solicitud =
+                new VehiculoRequestDTO(
+                        "ABCD12",
+                        "",
+                        "Pablo",
+                        null);
 
         assertEquals(HttpStatus.BAD_REQUEST,
-                controller.modificarVehiculo(1L, datos).getStatusCode());
+                controller.modificarVehiculo(1L, solicitud)
+                        .getStatusCode());
 
         verifyNoInteractions(service);
     }
 
     @Test
     void modificarVehiculoInexistente() {
-        Vehiculo datos = crearDatos();
+        VehiculoRequestDTO solicitud = crearSolicitud();
 
-        when(service.modificarVehiculo(99L, datos))
+        when(service.modificarVehiculo(eq(99L), any(Vehiculo.class)))
                 .thenReturn(Optional.empty());
 
         assertEquals(HttpStatus.NOT_FOUND,
-                controller.modificarVehiculo(99L, datos).getStatusCode());
+                controller.modificarVehiculo(99L, solicitud)
+                        .getStatusCode());
     }
 
     @Test
     void rechazarPatenteDuplicadaAlModificar() {
-        Vehiculo datos = crearDatos();
+        VehiculoRequestDTO solicitud = crearSolicitud();
 
-        when(service.modificarVehiculo(1L, datos))
+        when(service.modificarVehiculo(eq(1L), any(Vehiculo.class)))
                 .thenThrow(new IllegalArgumentException(
                         "La patente ya está registrada."));
 
         assertEquals(HttpStatus.CONFLICT,
-                controller.modificarVehiculo(1L, datos).getStatusCode());
+                controller.modificarVehiculo(1L, solicitud)
+                        .getStatusCode());
     }
 }

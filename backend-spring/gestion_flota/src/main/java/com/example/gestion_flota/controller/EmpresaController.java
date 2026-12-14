@@ -6,7 +6,7 @@ import com.example.gestion_flota.service.EmpresaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import com.example.gestion_flota.dto.EmpresaRequestDTO;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -29,16 +29,25 @@ public class EmpresaController {
     }
 
     @PostMapping
-    public ResponseEntity<?> crearEmpresa(@RequestBody Empresa empresa) {
-        if (empresa == null || empresa.getNombre() == null || empresa.getNombre().isBlank()) {
-            return ResponseEntity.badRequest().body("El nombre es obligatorio.");
+    public ResponseEntity<?> crearEmpresa(@RequestBody EmpresaRequestDTO solicitud) {
+        if (solicitud == null || solicitud.nombre() == null
+                || solicitud.nombre().isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body("El nombre es obligatorio.");
         }
+
+        Empresa empresa = new Empresa();
+        empresa.setNombre(solicitud.nombre());
+
         try {
             Empresa nueva = empresaService.registrarEmpresa(empresa);
+
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(new EmpresaResponseDTO(nueva));
+
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(e.getMessage());
         }
     }
 }
