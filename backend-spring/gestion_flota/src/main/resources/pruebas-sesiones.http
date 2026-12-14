@@ -1,0 +1,34 @@
+### T0) Login (guarda la respuesta con un nombre)
+# @name loginSesion
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{$dotenv ADMIN_EMAIL}}",
+  "password": "{{$dotenv ADMIN_PASSWORD}}"
+}
+
+### T1) Ruta protegida SIN token
+GET http://localhost:8080/api/vehiculos
+
+### T2) Ruta protegida con un token inválido
+GET http://localhost:8080/api/vehiculos
+Authorization: Bearer esto.no.es-un-jwt
+
+### T3) Login mientras se "arrastra" un token inválido (lo que hacía el navegador)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+Authorization: Bearer esto.no.es-un-jwt
+
+{
+  "email": "{{$dotenv ADMIN_EMAIL}}",
+  "password": "{{$dotenv ADMIN_PASSWORD}}"
+}
+
+### T4) Ruta que SÍ existe, con token válido (debería dar 200)
+GET http://localhost:8080/api/vehiculos
+Authorization: Bearer {{loginSesion.response.body.$.token}}
+
+### T5) Ruta que NO existe, con token válido
+GET http://localhost:8080/api/mantenciones
+Authorization: Bearer {{loginSesion.response.body.$.token}}
