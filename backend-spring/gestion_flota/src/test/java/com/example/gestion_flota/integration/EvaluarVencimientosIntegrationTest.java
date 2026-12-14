@@ -33,7 +33,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 // PRUEBAS DE INTEGRACIÓN - Caso de uso: Evaluar Vencimientos.
-// El evaluador, los repositorios y la base de datos PostgreSQL son REALES.
+// El evaluador, los repositorios y la base de datos (H2 en memoria) son REALES.
 // Lo único simulado es el envío del correo (@MockitoBean), para no mandar correos de verdad.
 //
 // @Transactional: al terminar cada prueba se deshace todo lo que guardó.

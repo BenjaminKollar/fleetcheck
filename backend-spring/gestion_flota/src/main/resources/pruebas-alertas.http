@@ -37,7 +37,7 @@ Content-Type: application/json
 Authorization: Bearer {{loginDemo.response.body.$.token}}
 
 {
-  "patente": "DEMO01",
+  "patente": "DEMO02",
   "tipo": "Camion",
   "responsable": "Roleplay"
 }
