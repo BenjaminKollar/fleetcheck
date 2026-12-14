@@ -166,4 +166,35 @@ class VehiculoControllerRF04RF05Test {
                 controller.modificarVehiculo(1L, solicitud)
                         .getStatusCode());
     }
+    @Test
+    void registrarVehiculoConEmpresa() {
+        VehiculoRequestDTO solicitud =
+                new VehiculoRequestDTO(
+                        "ABCD12",
+                        "Camioneta",
+                        "Pablo",
+                        new VehiculoRequestDTO.EmpresaReferencia(1L));
+
+        when(service.registrarVehiculo(any(Vehiculo.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertEquals(HttpStatus.CREATED,
+                controller.crearVehiculo(solicitud).getStatusCode());
+
+        ArgumentCaptor<Vehiculo> captor =
+                ArgumentCaptor.forClass(Vehiculo.class);
+
+        verify(service).registrarVehiculo(captor.capture());
+
+        assertNotNull(captor.getValue().getEmpresa());
+        assertEquals(1L, captor.getValue().getEmpresa().getId());
+    }
+
+    @Test
+    void rechazarSolicitudNula() {
+        assertEquals(HttpStatus.BAD_REQUEST,
+                controller.crearVehiculo(null).getStatusCode());
+
+        verifyNoInteractions(service);
+    }
 }

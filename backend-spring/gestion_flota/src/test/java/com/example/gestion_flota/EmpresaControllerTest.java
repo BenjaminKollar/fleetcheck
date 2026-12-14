@@ -118,4 +118,22 @@ class EmpresaControllerTest {
 
         assertNull(captor.getValue().getId());
     }
+    @Test
+    void rechazarSolicitudNula() {
+        assertEquals(HttpStatus.BAD_REQUEST,
+                controller.crearEmpresa(null).getStatusCode());
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void rechazarNombreNulo() {
+        EmpresaRequestDTO solicitud =
+                new EmpresaRequestDTO(null);
+
+        assertEquals(HttpStatus.BAD_REQUEST,
+                controller.crearEmpresa(solicitud).getStatusCode());
+
+        verifyNoInteractions(service);
+    }
 }
