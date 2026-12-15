@@ -43,9 +43,11 @@
 
     <p v-if="error" class="error">{{ error }}</p>
 
-    <p v-if="mensajeExito" class="success">
-      {{ mensajeExito }}
-    </p>
+    <div class="change-link">
+      <router-link to="/cambiar-password">
+        ¿Ya tienes un código? Cambiar contraseña
+      </router-link>
+    </div>
   </div>
 </template>
 
@@ -57,12 +59,10 @@ import api from '../services/api';
 const email = ref('');
 const password = ref('');
 const error = ref('');
-const mensajeExito = ref('');
 const router = useRouter();
 
 const handleLogin = async () => {
   error.value = '';
-  mensajeExito.value = '';
 
   if (!email.value.trim() || !password.value) {
     error.value = 'Debes ingresar tu correo y contraseña.';
@@ -84,7 +84,6 @@ const handleLogin = async () => {
     } else {
       error.value = 'No fue posible iniciar sesión.';
     }
-
   } catch (err) {
     if (err.code === 'ERR_NETWORK') {
       error.value = 'Error de conexión con el servidor.';
@@ -102,7 +101,6 @@ const handleLogin = async () => {
 
 const handleRecuperarPassword = async () => {
   error.value = '';
-  mensajeExito.value = '';
 
   if (!email.value.trim()) {
     error.value = 'Por favor, ingresa tu correo primero.';
@@ -110,13 +108,16 @@ const handleRecuperarPassword = async () => {
   }
 
   try {
-    const response = await api.post('/auth/recuperar-password', {
+    await api.post('/auth/recuperar-password', {
       email: email.value.trim()
     });
 
-    mensajeExito.value = response.data.mensaje;
+    router.push({
+      path: '/cambiar-password',
+      query: { email: email.value.trim() }
+    });
   } catch {
-    error.value = 'Error al intentar recuperar la contraseña.';
+    error.value = 'Error al solicitar la recuperación.';
   }
 };
 </script>
@@ -159,13 +160,6 @@ input {
   margin-top: 10px;
 }
 
-.success {
-  color: #42b983;
-  font-size: 14px;
-  margin-top: 10px;
-  font-weight: bold;
-}
-
 .forgot-password-container {
   text-align: center;
   margin-top: 15px;
@@ -178,6 +172,21 @@ input {
 }
 
 .forgot-link:hover {
+  text-decoration: underline;
+}
+
+.change-link {
+  text-align: center;
+  margin-top: 15px;
+}
+
+.change-link a {
+  color: #42b983;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.change-link a:hover {
   text-decoration: underline;
 }
 </style>

@@ -1,12 +1,14 @@
 package com.example.gestion_flota.entity;
 
 import jakarta.persistence.*;
-import lombok.Data; // Si usas Lombok, esto ahorra los getters/setters
+import lombok.Data;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "usuarios")
 @Data
 public class Usuario {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -15,5 +17,11 @@ public class Usuario {
     private String email;
 
     @Column(nullable = false)
-    private String password; // Se guardará encriptada con BCrypt
+    private String password;
+
+    @Column(name = "reset_token", length = 64)
+    private String resetToken;
+
+    @Column(name = "reset_token_expiracion")
+    private LocalDateTime resetTokenExpiracion;
 }
