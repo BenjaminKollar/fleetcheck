@@ -122,4 +122,13 @@ public class AuthControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("La nueva contraseña debe tener al menos 6 caracteres."));
     }
+
+    @Test
+    public void testLoginUsuarioInexistente() throws Exception {
+        String loginJson = "{\"email\":\"noexiste@test.com\",\"password\":\"123456\"}";
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(loginJson))
+                .andExpect(status().isUnauthorized());
+    }
 }
